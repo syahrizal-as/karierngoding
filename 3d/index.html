@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karier ngoding 3D</title>
+<meta name="claude:search" content="Uji coba adegan 3D low-poly untuk game simulasi karier software engineer Karier ngoding. Karakter duduk di meja kerja dengan laptop, kucing, dan jendela, di kamar kos atau kantor. Pemain bisa memilih karakter, mengganti pose seperti ngoding, belajar, tidur, server down, dan dapat tawaran kerja, serta memutar kamera dengan menggeser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;700&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14171c);--ink:light-dark(#1b1d22,#eceef2);--mute:light-dark(#5b606b,#a3a9b4);--card:light-dark(#f3f4f6,#1e2229);--line:light-dark(#dfe2e7,#323843);--acc:#e4572e;--acc2:light-dark(#2b6cb0,#6aa8ec);--top:light-dark(#e4572e,#a83d1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rubik,Inter,sans-serif;line-height:1.05;margin:0}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--top);color:#fff;padding-block:18px}
+header h1{font-size:clamp(28px,4.5vw,42px)}
+header p{margin:6px 0 0;max-width:64ch}
+header a{color:#fff}
+main{max-width:1240px;margin:0 auto;padding-block:20px;display:grid;gap:16px}
+#stage{position:relative;width:100%;height:min(62vh,560px);min-height:320px;border-radius:16px;overflow:hidden;background:#f6e7b0;touch-action:none;cursor:grab}
+#stage canvas{display:block;width:100%;height:100%}
+#msg{position:absolute;inset:auto 12px 12px 12px;background:rgba(255,255,255,.92);color:#1b1d22;border-radius:12px;padding:10px 14px;font-size:15px}
+.ctrl{display:grid;gap:12px;background:var(--card);border-radius:16px;padding:16px}
+.ctrl h2{font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--bg))}
+button:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.lbl{font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>Karier ngoding 3D</h1>
+<p>Uji coba satu adegan low-poly untuk dibandingkan dengan versi 2D. Geser adegan untuk memutar kamera.</p>
+</header>
+<main class="band">
+<div id="stage" aria-label="Adegan 3D karakter di meja kerja"><div id="msg">Memuat adegan 3D...</div></div>
+<div class="ctrl">
+<div><h2>Pose</h2><div class="row" id="poses"></div></div>
+<div><h2>Tempat</h2><div class="row" id="places"></div></div>
+<div><h2>Karakter</h2><div class="row" id="looks"></div></div>
+<div class="lbl">Semua bentuk dibuat dari kode dengan Three.js, tanpa model atau aset luar.</div>
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script id="world">
+var World=function(T,doc){
+const LOOK=[
+{n:'Rizky',skin:'#f1c7a0',hair:'#2b1d14',shirt:'#2b6cb0',h:0},
+{n:'Salma',skin:'#e8b48f',hair:'#7a3b69',shirt:'#e4572e',h:1},
+{n:'Dinda',skin:'#c98d63',hair:'#3a2418',shirt:'#2f9e6e',h:2},
+{n:'Bima',skin:'#8d5a3b',hair:'#1b1410',shirt:'#f2a93b',h:3}];
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,flatShading:true,roughness:.85,metalness:0},o||{}));
+const mesh=(g,c,o)=>{const m=new T.Mesh(g,typeof c==='string'?M(c,o):c);m.castShadow=true;m.receiveShadow=true;return m};
+const box=(w,h,d,c,x,y,z)=>{const m=mesh(new T.BoxGeometry(w,h,d),c);m.position.set(x||0,y||0,z||0);return m};
+function tex(w,h,draw){if(!doc)return null;const cv=doc.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext&&cv.getContext('2d');if(!g)return null;draw(g,w,h);const t=new T.CanvasTexture(cv);return t}
+const scene=new T.Scene();scene.background=new T.Color('#f6e7b0');
+const cam=new T.PerspectiveCamera(38,1.6,.1,100);
+scene.add(new T.HemisphereLight(0xffffff,0x9a7a60,.95));
+const sun=new T.DirectionalLight(0xfff3dc,.85);sun.position.set(3.5,7,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:20});scene.add(sun);
+// room
+const wallM=M('#f2c14e'),sideM=M('#e8b440');
+scene.add(box(10,.2,7,'#b5764a',0,-.1,-.5));
+scene.add(mesh(new T.BoxGeometry(10,5,.2),wallM));scene.children[scene.children.length-1].position.set(0,2.5,-3.2);
+const side=mesh(new T.BoxGeometry(.2,5,7),sideM);side.position.set(-4.6,2.5,-.5);scene.add(side);
+// window
+const win=new T.Group();win.position.set(-2.1,3.1,-3.05);scene.add(win);
+win.add(box(2.4,1.8,.12,'#fffdf7'));
+const sky=box(2.1,1.5,.05,'#8fd3f4',0,0,.06);win.add(sky);win.add(box(.08,1.5,.08,'#fffdf7',0,0,.1));
+const kos=new T.Group(),city=new T.Group();win.add(kos);win.add(city);
+const tree=mesh(new T.IcosahedronGeometry(.32,0),'#3f9e5f');tree.position.set(-.6,-.45,.12);kos.add(tree);
+const roof=mesh(new T.ConeGeometry(.42,.32,4),'#c4553a');roof.position.set(.5,-.45,.12);roof.rotation.y=Math.PI/4;kos.add(roof);
+[[-.75,.5],[-.35,.8],[.05,.6],[.45,.95],[.8,.55]].forEach(([x,h])=>city.add(box(.3,h,.04,'#5d7896',x,-.75+h/2,.1)));
+const sunb=mesh(new T.IcosahedronGeometry(.13,0),M('#ffd166',{emissive:'#ffb000',emissiveIntensity:.4}));sunb.position.set(.7,.45,.12);win.add(sunb);
+// poster and note
+const pt=tex(256,300,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#1b1d22';g.textAlign='center';g.font='600 44px sans-serif';g.fillText('Deploy',w/2,100);g.fillText('Jumat?',w/2,160);g.font='800 52px sans-serif';g.fillStyle='#c0392b';g.fillText('JANGAN',w/2,240)});
+const poster=mesh(new T.BoxGeometry(.85,1,.03),pt?new T.MeshStandardMaterial({map:pt}):M('#ffffff'));poster.position.set(.15,3.3,-3.08);poster.rotation.z=.05;scene.add(poster);
+let noteTex=null;const noteM=new T.MeshStandardMaterial({color:'#ffe066'});const note=mesh(new T.BoxGeometry(1,.75,.03),noteM);note.position.set(2.6,3.4,-3.08);note.rotation.z=-.06;scene.add(note);
+function setNote(a,b){const t=tex(256,192,(g,w,h)=>{g.fillStyle='#ffe066';g.fillRect(0,0,w,h);g.fillStyle='#3a2a00';g.textAlign='center';g.font='700 46px sans-serif';g.fillText(a,w/2,90);g.font='600 28px sans-serif';g.fillText(b,w/2,145)});if(t){noteM.map=t;noteM.color.set('#ffffff');noteM.needsUpdate=true}}
+// plant
+const pot=mesh(new T.CylinderGeometry(.28,.2,.45,7),'#c76b3c');pot.position.set(-3.8,.22,-2.4);scene.add(pot);
+for(let i=0;i<5;i++){const l=mesh(new T.ConeGeometry(.12,.7,5),'#2f9e6e');l.position.set(-3.8+Math.cos(i*1.3)*.12,.75,-2.4+Math.sin(i*1.3)*.12);l.rotation.set(Math.sin(i)*.4,0,Math.cos(i*1.3)*.4);scene.add(l)}
+// desk
+const desk=new T.Group();desk.position.set(0,0,.2);scene.add(desk);
+desk.add(box(3.6,.14,1.5,'#8f5a36',0,1.5,0));
+[[-1.65,-.6],[1.65,-.6],[-1.65,.6],[1.65,.6]].forEach(([x,z])=>desk.add(box(.12,1.45,.12,'#6d4429',x,.72,z)));
+// laptop (screen faces the character, lid back faces camera)
+const lap=new T.Group();lap.position.set(-.35,1.58,.05);desk.add(lap);
+lap.add(box(1.1,.05,.75,'#aeb4bd',0,0,0));
+const lid=new T.Group();lid.position.set(0,.02,.36);lid.rotation.x=.28;lap.add(lid);
+lid.add(box(1.1,.72,.05,'#c9ced6',0,.36,0));
+const screenM=new T.MeshBasicMaterial({color:'#2c313b'});const scr=new T.Mesh(new T.PlaneGeometry(1,.62),screenM);scr.position.set(0,.36,-.03);scr.rotation.y=Math.PI;lid.add(scr);
+const logo=mesh(new T.CircleGeometry(.08,12),M('#5b606b'));logo.position.set(0,.38,.03);lid.add(logo);
+const codeTex=tex(256,160,(g,w,h)=>{g.fillStyle='#2c313b';g.fillRect(0,0,w,h);['#ff7a59','#7fdbca','#ffd166','#82aaff'].forEach((c,i)=>{for(let k=0;k<3;k++){g.fillStyle=c;g.fillRect(16+(k%2)*20,14+(i*3+k)*12,60+((i*37+k*23)%120),6)}})});
+const errTex=tex(256,160,(g,w,h)=>{g.fillStyle='#7a1010';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='700 34px sans-serif';g.textAlign='center';g.fillText('500 ERROR',w/2,90)});
+if(codeTex){screenM.map=codeTex;screenM.color.set('#ffffff')}
+// mug and cat
+const mug=mesh(new T.CylinderGeometry(.12,.12,.26,10),'#e4572e');mug.position.set(-1.35,1.7,.45);desk.add(mug);
+const cat=new T.Group();cat.position.set(1.15,1.57,.15);cat.rotation.y=-.5;desk.add(cat);
+cat.add(box(.55,.3,.3,'#e98a3c',0,.15,0));
+const ch=mesh(new T.IcosahedronGeometry(.19,0),'#e98a3c');ch.position.set(-.33,.36,0);cat.add(ch);
+[-.09,.09].forEach(z=>{const e=mesh(new T.ConeGeometry(.06,.14,4),'#e98a3c');e.position.set(-.36,.55,z);cat.add(e)});
+[-.06,.06].forEach(z=>{const e=mesh(new T.SphereGeometry(.025,6,4),'#1b1d22');e.position.set(-.5,.38,z);cat.add(e)});
+const tail=new T.Group();tail.position.set(.27,.2,0);cat.add(tail);const tl=mesh(new T.CylinderGeometry(.04,.05,.5,6),'#e98a3c');tl.position.y=.25;tail.add(tl);
+// character
+const hero=new T.Group();hero.position.set(.15,0,-.95);scene.add(hero);
+const chair=new T.Group();hero.add(chair);chair.add(box(.9,.1,.8,'#30343d',0,1.05,0));chair.add(box(.9,1.1,.1,'#30343d',0,1.6,-.42));chair.add(box(.1,1,.1,'#30343d',0,.52,0));
+const body=new T.Group();hero.add(body);
+let parts={};
+function buildHero(L){
+while(body.children.length)body.remove(body.children[0]);
+const shirt=M(L.shirt),skin=M(L.skin),hair=M(L.hair);
+const torso=mesh(new T.CylinderGeometry(.36,.5,1,8),shirt);torso.position.y=1.65;body.add(torso);
+const lan=box(.04,.5,.02,'#2b6cb0',0,1.8,.43);lan.rotation.z=.0;body.add(lan);const card=box(.2,.15,.02,'#ffffff',0,1.52,.47);body.add(card);
+const neck=mesh(new T.CylinderGeometry(.12,.12,.2,6),skin);neck.position.y=2.22;body.add(neck);
+const head=new T.Group();head.position.y=2.62;body.add(head);
+head.add(mesh(new T.IcosahedronGeometry(.42,1),skin));
+const eyes=[-.14,.14].map(x=>{const e=mesh(new T.SphereGeometry(.05,8,6),'#1b1d22');e.position.set(x,.05,.38);head.add(e);return e});
+const mouth=box(.14,.035,.03,'#7a2b2b',0,-.14,.4);head.add(mouth);
+const blush=[-.24,.24].map(x=>{const b=mesh(new T.SphereGeometry(.06,6,4),M('#ff8a7a',{transparent:true,opacity:.7}));b.position.set(x,-.07,.33);b.scale.set(1,.5,.4);head.add(b);return b});
+if(L.h===0){const c=mesh(new T.SphereGeometry(.45,9,6,0,Math.PI*2,0,Math.PI/2.3),hair);c.position.set(0,.05,-.04);c.rotation.x=-.25;head.add(c)}
+if(L.h===1){const c=mesh(new T.SphereGeometry(.5,10,8),hair);c.position.set(0,.02,-.12);c.scale.set(1,1.05,1);head.add(c);const band=mesh(new T.SphereGeometry(.47,10,6,0,Math.PI*2,0,Math.PI/3),hair);band.position.set(0,.08,.02);band.rotation.x=-.45;head.add(band);const drape=mesh(new T.ConeGeometry(.62,.75,9,1,true),hair);drape.position.set(0,-.55,-.02);body.add(drape);drape.position.y=2.1}
+if(L.h===2){const c=mesh(new T.SphereGeometry(.46,9,6,0,Math.PI*2,0,Math.PI/2.2),hair);c.position.set(0,.06,-.03);c.rotation.x=-.3;head.add(c);head.add(box(.86,.9,.25,L.hair,0,-.25,-.25))}
+if(L.h===3){[[-.28,.22],[-.12,.35],[.08,.38],[.25,.27],[-.36,.02],[.37,.05],[0,.25]].forEach(([x,y])=>{const b=mesh(new T.IcosahedronGeometry(.17,0),hair);b.position.set(x,y,-.08);head.add(b)});
+[-.14,.14].forEach(x=>{const r=mesh(new T.TorusGeometry(.095,.018,6,14),'#1b1d22');r.position.set(x,.05,.4);head.add(r)});head.add(box(.1,.02,.02,'#1b1d22',0,.06,.41))}
+const arms=[-1,1].map(s=>{const p=new T.Group();p.position.set(s*.47,2.02,0);body.add(p);const a=mesh(new T.CylinderGeometry(.11,.1,.85,6),shirt);a.position.y=-.42;p.add(a);const hnd=mesh(new T.SphereGeometry(.11,7,5),skin);hnd.position.y=-.88;p.add(hnd);return p});
+const book=box(.55,.4,.08,'#2b6cb0',0,2.0,.62);book.rotation.x=-.4;body.add(book);
+const sweat=mesh(new T.ConeGeometry(.06,.16,6),M('#7fc8f8'));sweat.position.set(.38,.32,.2);sweat.rotation.z=Math.PI;head.add(sweat);
+parts={torso,head,eyes,mouth,blush,arms,book,sweat,lan,card}}
+// effects
+const zzz=tex(128,128,(g,w,h)=>{g.fillStyle='#1b1d22';g.font='800 70px sans-serif';g.fillText('Z',30,95)});
+const zs=[0,1,2].map(i=>{const s=zzz?new T.Sprite(new T.SpriteMaterial({map:zzz,transparent:true})):new T.Mesh(new T.SphereGeometry(.05),M('#1b1d22'));s.scale.set(.3+i*.1,.3+i*.1,1);scene.add(s);return s});
+const conf=Array.from({length:60},(_,i)=>{const c=box(.07,.12,.02,['#e4572e','#2b6cb0','#f2c14e','#2f9e6e'][i%4],0,0,0);c.castShadow=false;scene.add(c);c.userData={x:(Math.sin(i*12.9)*.5+.5)*6-3,z:(Math.cos(i*7.3)*.5+.5)*3-1.5,sp:.6+((i*37)%10)/10,ph:i};return c});
+const st={pose:'code',place:'kos',look:0,yaw:0};
+function setPlace(p){st.place=p;wallM.color.set(p==='kos'?'#f2c14e':'#cfd8e3');sideM.color.set(p==='kos'?'#e8b440':'#b9c4d1');scene.background.set(p==='kos'?'#f6e7b0':'#e3e9f0');kos.visible=p==='kos';city.visible=p!=='kos';poster.visible=p==='kos';parts.lan.visible=parts.card.visible=p!=='kos';setNote(p==='kos'?'Cari kerja':'Junior BE',p==='kos'?'Bulan 1':'PT Kopi Data')}
+function setLook(i){st.look=i;buildHero(LOOK[i]);setPlace(st.place)}
+function setPose(p){st.pose=p;if(errTex&&codeTex){screenM.map=p==='down'?errTex:codeTex;screenM.needsUpdate=true}}
+function frame(t,aspect){
+cam.aspect=aspect||cam.aspect;cam.updateProjectionMatrix();
+const r=5.4,yaw=st.yaw+Math.sin(t*.25)*.05;cam.position.set(Math.sin(yaw)*r+.4,3.3,Math.cos(yaw)*r+.2);cam.lookAt(0,2.15,-.7);
+const P=parts,pose=st.pose;
+hero.position.y=0;P.head.rotation.set(0,0,0);P.head.position.set(0,2.62,0);P.book.visible=pose==='learn';P.sweat.visible=pose==='down';
+P.eyes.forEach(e=>e.scale.set(1,1,1));P.mouth.scale.set(1,1,1);P.blush.forEach(b=>b.visible=pose==='offer');
+P.arms.forEach((a,i)=>{a.rotation.set(0,0,0)});
+zs.forEach(z=>z.visible=false);conf.forEach(c=>c.visible=false);
+if(pose==='code'||pose==='down'){const sp=pose==='down'?22:12;P.arms.forEach((a,i)=>{a.rotation.x=-1.25+Math.sin(t*sp+i*Math.PI)*.07;a.rotation.z=(i?-1:1)*.25});P.head.rotation.x=.12+Math.sin(t*2)*.03;if(pose==='down'){P.head.rotation.y=Math.sin(t*9)*.12;P.mouth.scale.set(.7,2.2,1);P.sweat.position.y=.32-((t*.6)%1)*.3}}
+if(pose==='learn'){P.arms.forEach((a,i)=>{a.rotation.x=-1.45;a.rotation.z=(i?-1:1)*.55});P.head.rotation.x=.35;P.book.position.y=2.0+Math.sin(t*1.5)*.02}
+if(pose==='sleep'){P.arms.forEach((a,i)=>{a.rotation.x=-1.55;a.rotation.z=(i?-1:1)*.9});P.head.position.set(0,2.3,.38);P.head.rotation.x=.9;P.eyes.forEach(e=>e.scale.set(1.3,.18,1));P.mouth.scale.set(.5,1,1);
+zs.forEach((z,i)=>{z.visible=true;const k=(t*.5+i/3)%1;z.position.set(.6+k*.6,3+k*1.2,-.4);if(z.material)z.material.opacity=1-k})}
+if(pose==='offer'){hero.position.y=Math.abs(Math.sin(t*5))*.35;P.arms.forEach((a,i)=>{a.rotation.x=0;a.rotation.z=(i?-1:1)*(2.6+Math.sin(t*10)*.15)});P.mouth.scale.set(1.3,3,1);P.eyes.forEach(e=>e.scale.set(1,.45,1));
+conf.forEach(c=>{c.visible=true;const u=c.userData,k=((t*u.sp*.35)+u.ph*.37)%1;c.position.set(u.x+Math.sin(t+u.ph)*.2,5.2-k*5,u.z);c.rotation.set(t*3+u.ph,t*2,u.ph)})}
+tail.rotation.z=Math.sin(t*2.2)*.5;ch.rotation.y=Math.sin(t*.7)*.25}
+setLook(0);setPose('code');
+return{scene,cam,frame,setPose,setPlace,setLook,st,LOOK}};
+</script>
+<script>
+{
+const stage=document.getElementById('stage'),msg=document.getElementById('msg');
+const POSES=[['code','Ngoding'],['learn','Belajar'],['sleep','Ketiduran'],['down','Server down'],['offer','Dapat tawaran']];
+const PLACES=[['kos','Kamar kos'],['kantor','Kantor']];
+let W=null,R=null;
+function ui(){const st=W?W.st:{pose:'code',place:'kos',look:0};
+document.getElementById('poses').innerHTML=POSES.map(([k,n])=>`<button data-pose="${k}" class="${st.pose===k?'on':''}">${n}</button>`).join('');
+document.getElementById('places').innerHTML=PLACES.map(([k,n])=>`<button data-place="${k}" class="${st.place===k?'on':''}">${n}</button>`).join('');
+document.getElementById('looks').innerHTML=['Rizky','Salma','Dinda','Bima'].map((n,i)=>`<button data-look="${i}" class="${st.look===i?'on':''}">${n}</button>`).join('')}
+document.querySelector('.ctrl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!W)return;const d=b.dataset;
+if(d.pose)W.setPose(d.pose);if(d.place)W.setPlace(d.place);if(d.look)W.setLook(+d.look);ui()});
+function start(saved){
+ui();
+if(!window.THREE){msg.textContent='Three.js gagal dimuat. Coba muat ulang halaman.';return}
+try{R=new THREE.WebGLRenderer({antialias:true});}catch(e){R=null}
+if(!R||!R.getContext()){msg.textContent='Perangkat ini tidak mendukung WebGL, jadi adegan 3D tidak bisa tampil.';return}
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+if('outputEncoding' in R)R.outputEncoding=THREE.sRGBEncoding;
+stage.prepend(R.domElement);
+W=World(THREE,document);
+if(saved&&saved.look!==undefined){W.setLook(saved.look);W.setPlace(saved.place||'kos');W.setPose(saved.pose||'code');W.st.yaw=saved.yaw||0}
+ui();msg.remove();
+const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false);return w/h};
+let asp=size();const ro=new ResizeObserver(()=>{asp=size()});ro.observe(stage);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:W.st.yaw};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing'});
+stage.addEventListener('pointermove',e=>{if(!drag)return;W.st.yaw=Math.max(-.9,Math.min(.9,drag.y+(e.clientX-drag.x)/250))});
+const up=()=>{drag=null;stage.style.cursor='grab'};stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+const t0=performance.now();
+const loop=now=>{const t=still?1.2:(now-t0)/1000;W.frame(t,asp);R.render(W.scene,W.cam);requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+window.claude?.hot?.snapshot(()=>W?{look:W.st.look,place:W.st.place,pose:W.st.pose,yaw:W.st.yaw}:{});
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
