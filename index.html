@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Karier ngoding</title>
-<meta name="claude:search" content="Game simulasi karier software engineer dalam bahasa Indonesia, dibuka dengan panduan cara main per langkah, dengan karakter yang bisa dipilih dan peta perjalanan karier. Pemain memulai dari nol, belajar skill, vibe coding sambil memecut asisten AI, melamar kerja dengan soal interview dan tes coding, bernegosiasi lewat chat dengan klien yang macam-macam, memperbaiki bug saat server down, dan mengatur uang, energi, serta stres selama lima tahun. Mirip BitLife atau game tycoon, dengan ilustrasi karakter di meja kerja yang berganti tempat dan ekspresi, serta adegan 3D low-poly saat dapat kerja, naik jabatan, dan tamat, lalu kartu hasil, skor, dan papan skor.">
+<meta name="claude:search" content="Game simulasi karier software engineer dalam bahasa Indonesia, dibuka dengan panduan cara main per langkah, dengan karakter yang bisa dipilih dan peta perjalanan karier. Pemain memulai dari nol, belajar skill, vibe coding sambil memecut asisten AI, ikut event fun run 10K, melamar kerja dengan soal interview dan tes coding, bernegosiasi lewat chat dengan klien yang macam-macam, memperbaiki bug saat server down, dan mengatur uang, energi, serta stres selama lima tahun. Mirip BitLife atau game tycoon, dengan ilustrasi karakter di meja kerja yang berganti tempat dan ekspresi, serta adegan 3D low-poly saat dapat kerja, naik jabatan, dan tamat, lalu kartu hasil, skor, dan papan skor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -93,6 +93,8 @@ input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .tut ul{margin:8px 0;padding-left:20px;display:grid;gap:6px}.tut p{max-width:62ch}
 .cbk{background:#1e222a;color:#e6e6e6;border-radius:12px;padding:12px 14px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}.cbk mark{background:#f2c14e;color:#1b1d22;border-radius:4px;padding:0 4px}
 #codeans{font-family:ui-monospace,Menlo,Consolas,monospace}
+.cheer{margin:12px 0 4px;background:var(--mus);color:#1b1d22;font:700 15px 'Plus Jakarta Sans',sans-serif;border:2.5px solid var(--edge);border-radius:12px;padding:10px 12px;box-shadow:3px 3px 0 var(--shade);min-height:44px}
+@media(prefers-reduced-motion:no-preference){.runbob{animation:runbob .45s ease-in-out infinite}@keyframes runbob{50%{transform:translateY(-3px)}}}
 .vm{display:grid;gap:2px;margin-top:8px}
 .aib{margin:12px 0 4px;background:#1b2a3a;color:#5ef0ff;font:600 14px var(--mono);border:2.5px solid var(--edge);border-radius:12px;padding:10px 12px;box-shadow:3px 3px 0 var(--shade);min-height:44px}
 .whipbtn{font-size:24px!important;padding:12px 26px}
@@ -370,6 +372,12 @@ if(prog<100){const g=r1(rf(.5,1.5));s.money+=g;s.en=cl(s.en-15);return{t:`AI bel
 let fee=r1(rf(1.5,4)*(1+s.sk.ai/100));s.en=cl(s.en-5);s.stats.proj++;[1,5,15].forEach(n=>{if(s.stats.proj>=n)mark(s,'f'+n)});
 if(R()<halu/150){fee=r1(fee*.7);s.money+=fee;return{t:`Jadi dalam semalam, tapi ada bug kecil dan klien minta revisi. Dapat ${fmt(fee)}.`,k:''}}
 s.money+=fee;return{t:`Projectan kilat beres dalam semalam berkat AI. Dapat ${fmt(fee)}.`,k:'good'}}
+function runResult(s,join,prog,kram){s.run=false;
+if(!join){s.en=cl(s.en+5);return{t:'Lu pilih tidur. Story temen penuh foto medali, lu cuma bisa kasih like.',k:''}}
+s.money=r1(s.money-.25);s.stats.run=(s.stats.run||0)+1;
+if(kram){s.en=cl(s.en-25);s.st=cl(s.st-5);s.rep=cl(s.rep+1);return{t:'Kram di km 7 gara-gara ngebut di awal. Jalan kaki sampai finis, tapi tetap dapat medali.',k:''}}
+if(prog>=100){s.en=cl(s.en-15);s.st=cl(s.st-18);s.rep=cl(s.rep+6);if(R()<.35){s.rep=cl(s.rep+4);return{t:'Finis 10K! Di garis finis lu kenalan sama founder startup yang juga lari, dan dia simpan nomor lu. Stres luntur.',k:'good'}}return{t:'Finis 10K! Foto di garis finis rame di Threads, dan stres luntur.',k:'good'}}
+s.en=cl(s.en-15);s.st=cl(s.st-10);s.rep=cl(s.rep+2);return{t:'Finis paling belakang bareng tim penyapu, tapi tetap finis. Stres turun.',k:''}}
 function debugResult(s,ok){s.debug=false;if(ok){s.rep=cl(s.rep+3);s.st=cl(s.st+5);return{t:'Server nyala lagi dalam 20 menit. Reputasi naik.',k:'good'}}s.rep=cl(s.rep-5);s.st=cl(s.st+15);return{t:'Server mati 3 jam dan klien kecewa. Reputasi turun, stres naik.',k:'bad'}}
 
 const EV=[
@@ -383,11 +391,12 @@ s=>{s.rep=cl(s.rep+5);s.en=cl(s.en-5);return['Ikut meetup developer dan kenalan 
 s=>{s.en=cl(s.en-30);s.money-=1;return['Lu kena tipes. Istirahat dua minggu, biaya Rp1 juta.','bad']},
 s=>{if(!s.job)return null;s.st=cl(s.st+12);s.en=cl(s.en-10);return['Atasan minta lembur seminggu demi rilis fitur.','bad']},
 s=>{s.st=cl(s.st-12);return['Kucing kos nemenin lu ngoding tiap malam. Stres turun.','good']},
+s=>{if(s.m<2)return null;s.run=true;return['Ada fun run 10K di kota lu minggu ini. Temen-temen satu circle pada ikut semua.','']},
 s=>{if(!s.stats.proj&&!s.job)return null;s.debug=true;return['Server down jam 2 pagi, dan yang ditelepon lu. Cari bug-nya sekarang!','bad']}];
 
 function living(s){return r1(CITY[s.city].cost+(s.job?s.job.sal*.15:0))}
 function endMonth(s){
-const L=[],c=CITY[s.city];s.debug=false;
+const L=[],c=CITY[s.city];s.debug=false;s.run=false;
 if(s.job){s.money+=s.job.sal;s.job.mo++;s.exp++;s.sk[s.job.a]=cl(s.sk[s.job.a]+(s.job.lv===0?3:1.5));s.st=cl(s.st+TYPE[s.job.t].st);s.en=cl(s.en-8)}
 const cost=living(s);s.money-=cost;
 s.pay=s.pay.filter(p=>{if(p.m<=s.m){s.money+=p.amt;L.push([`Pembayaran "${p.n}" ${fmt(p.amt)} akhirnya masuk.`,'good']);return false}return true});
@@ -411,7 +420,7 @@ const why={tamat:'Lima tahun berlalu.',burnout:'Burnout untuk kedua kalinya. Kar
 const lvb=s.job?(s.job.lv+1)*10:0,score=Math.max(0,Math.round((((s.job?s.job.sal:0)*12)+Math.max(s.money,-15)+lvb+s.stats.proj*2+s.stats.promo*10-s.stats.burn*30)*10));
 return{score,title,nick,why,sal:s.job?s.job.sal:0,maxSal:s.stats.maxSal,money:s.money,proj:s.stats.proj,ghost:s.stats.ghost,burn:s.stats.burn,sw:s.stats.switch,months:s.m}}
 
-return{living,SK,AREAS,LV,CITY,PATH,TYPE,PRICE,SZ,fmt,top,hot,date,tired,newGame,learn,portfolio,rest,resign,jobs,canApply,apply,finish,finishCode,checkCode,accept,debugResult,vibe,projects,acceptChance,doProject,endMonth,summary,setRandom:f=>{R=f}}})();
+return{living,SK,AREAS,LV,CITY,PATH,TYPE,PRICE,SZ,fmt,top,hot,date,tired,newGame,learn,portfolio,rest,resign,jobs,canApply,apply,finish,finishCode,checkCode,accept,debugResult,vibe,runResult,projects,acceptChance,doProject,endMonth,summary,setRandom:f=>{R=f}}})();
 </script>
 
 <script id="world">
@@ -564,9 +573,33 @@ if(!s)return'happy';
 if(V.k==='msg'&&V.act==='rest')return'sleep';
 if(V.k==='msg'||V.k==='offer')return V.kind==='bad'?'sad':V.kind==='good'?'happy':'normal';
 if(V.k==='end')return s.end==='tamat'?'happy':'sad';
-if(V.k==='debug')return'stress';if(V.k==='vibe')return'vibe';if(s.en<15)return'sleep';if(s.st>70)return'stress';return'normal'}
+if(V.k==='run')return V.nap>60?'stress':'happy';if(V.k==='debug')return'stress';if(V.k==='vibe')return'vibe';if(s.en<15)return'sleep';if(s.st>70)return'stress';return'normal'}
 
+const CHEER=['Ayo kak, dikit lagi!','Senyum kak, ada fotografer!','Pace 8 menit tapi gaya kayak juara.','Air minum di km 5, jangan lewat!','Bapak umur 60 tahun barusan nyalip lu.','Jangan lupa Strava-nya di-pause.','Semangat, abis ini bubur ayam!','Itu temen kantor lu udah finis dari tadi.','Napas dari hidung, keluar dari mulut!'];
+function runner(x,y,k,sh,sk,hr,d,f){const m=f?-1:1;return `<g transform="translate(${x} ${y}) scale(${k*m} ${k})"><g class="runbob" style="animation-delay:-${d}s"><path d="M-5 20l-9 20M5 20l11 16" stroke="#1b1d22" stroke-width="6" stroke-linecap="round"/><path d="M-12 0l-11 12M12 0l10 -9" stroke="${sk}" stroke-width="5" stroke-linecap="round"/><rect x="-13" y="-9" width="26" height="32" rx="10" fill="${sh}"/><rect x="-7" y="0" width="14" height="9" fill="#fff"/><circle cy="-21" r="11" fill="${sk}"/><path d="M-11 -23q0 -12 11 -12q11 0 11 12q-6 -6 -11 -6q-5 0 -11 6z" fill="${hr}"/></g></g>`}
+function runScene(s){const L=look(s),nap=V.nap||0,fin=V.k==='msg',prog=fin?100:(V.prog||0),md=mood(s),dk=dark();
+const k=.5+prog/100*.6,ax=210;
+const sky=dk?'#1c2a4a':'#9fd8f5';
+const crowd=[[96,138,.42,'#2f9e6e','#c98d63','#3a2418',.1,0],[150,134,.38,'#f2a93b','#f1c7a0','#2b1d14',.3,0],[262,135,.4,'#7a3b69','#e8b48f','#1b1410',.5,1],[312,138,.44,'#2b6cb0','#8d5a3b','#1b1410',.2,1],[238,158,.56,'#e4572e','#f1c7a0','#2b1d14',.35,0],[338,160,.62,'#2f9e6e','#c98d63','#3a2418',.15,1],[64,184,.72,'#f2c14e','#8d5a3b','#1b1410',.45,0],[300,178,.74,'#e4572e','#e8b48f','#7a3b69',.05,1]];
+const fans=[30,52,348,372].map((x,i)=>`<g transform="translate(${x} 128)"><rect x="-8" y="0" width="16" height="22" rx="6" fill="${['#2b6cb0','#e4572e','#2f9e6e','#7a3b69'][i]}"/><circle cy="-7" r="7" fill="${['#f1c7a0','#c98d63','#e8b48f','#8d5a3b'][i]}"/>${i%2?'':`<rect x="-14" y="-30" width="28" height="14" fill="#fff" stroke="#1b1d22" stroke-width="1"/><text x="0" y="-20" text-anchor="middle" class="tiny">${i?'Gas!':'Ayo!'}</text>`}</g>`).join('');
+const sweat=nap>60?'<path d="M228 74q4 7 0 10q-4 -3 0 -10zM236 90q3 5 0 8q-3 -3 0 -8z" fill="#7fc8f8"/>':'';
+const medal=fin&&V.kind!=='bad'?'<path d="M190 112l10 12l10 -12" stroke="#e4572e" stroke-width="4" fill="none"/><circle cx="200" cy="129" r="8" fill="#f2c14e" stroke="#1b1d22" stroke-width="1.5"/>':'';
+return `<svg viewBox="0 0 400 250" role="img" aria-label="Fun run 10K, ${esc(who(s))} berlari di tengah keramaian pelari">
+<rect width="400" height="250" fill="${sky}"/>${dk?'<circle cx="330" cy="40" r="10" fill="#fdf3c8"/>':'<circle cx="330" cy="44" r="16" fill="#ffd166"/>'}
+<path d="M0 120V84h26v-20h22v32h18V70h30v50zM300 120V76h24v-16h20v28h20V66h36v54z" fill="${dk?'#2c3b5e':'#bcd9ea'}"/>
+<rect y="118" width="400" height="132" fill="${dk?'#3d4d35':'#8cc56b'}"/>
+<path d="M150 118h100l150 132H0z" fill="${dk?'#4a4f59':'#7d838d'}"/><path d="M200 122v8M200 140v12M200 164v16M200 196v22M200 232v18" stroke="#fff" stroke-width="3" opacity=".8"/>
+<g transform="translate(${ax} 118) scale(${k})"><rect x="-58" y="-56" width="7" height="56" fill="#1b1d22"/><rect x="51" y="-56" width="7" height="56" fill="#1b1d22"/><rect x="-64" y="-72" width="128" height="22" rx="4" fill="#e4572e" stroke="#1b1d22" stroke-width="2"/><text x="0" y="-56" text-anchor="middle" class="pop" fill="#fff" style="fill:#fff">FINISH</text></g>
+${[168,182,196,214,228,176,206,236].map((x,i)=>runner(x,i<5?124:130,.22,['#e4572e','#2b6cb0','#2f9e6e','#f2a93b','#7a3b69'][i%5],['#f1c7a0','#c98d63','#8d5a3b'][i%3],'#1b1410',i*.07,i%2)).join('')}${fans}${crowd.map(c=>runner(...c)).join('')}
+<g transform="translate(150 242) scale(.74) translate(-200 -232)"><g class="runbob"><path d="M190 196l-18 32M210 196l20 26" stroke="${L.skin}" stroke-width="10" stroke-linecap="round"/><path d="M172 228h-12M230 222l10 4" stroke="#1b1d22" stroke-width="9" stroke-linecap="round"/><rect x="178" y="180" width="44" height="22" rx="6" fill="#1b1d22"/>
+<path d="M178 132l-22 26M222 132l20 -16" stroke="${L.skin}" stroke-width="9" stroke-linecap="round"/>
+<rect x="176" y="112" width="48" height="72" rx="16" fill="${L.shirt}"/><rect x="186" y="140" width="28" height="22" fill="#fff" stroke="#1b1d22" stroke-width="1.2"/><text x="200" y="156" text-anchor="middle" class="tiny bold">1024</text>${medal}
+${head(L,md,200,86)}<rect x="176" y="72" width="48" height="6" rx="3" fill="#e4572e"/>${sweat}</g></g>
+<text x="20" y="236" class="tiny bold" style="fill:#fff">FUN RUN 10K</text>
+${dk?'<rect width="400" height="250" fill="#0b1430" opacity=".2" pointer-events="none"/>':''}
+</svg>`}
 function scene(s){
+if(s&&(V.k==='run'||(V.k==='msg'&&V.act==='run')))return runScene(s);
 const pl=place(s),PL=PLACE[pl],L=look(s),md=mood(s),night=s?(s.m%4===3||dark()):dark();
 const sky=night?'#23365e':'#8fd3f4',dk=night?'#0f1c33':'#5d7896';
 const lit=(xs,y)=>night?xs.map(x=>`<rect x="${x}" y="${y}" width="4" height="5" fill="#ffd166"/>`).join(''):'';
@@ -703,6 +736,7 @@ const j=V.job;return `<div class="screen msg good"><h2>Dapat tawaran!</h2><p>${V
 if(V.k==='proj'){
 return `<div class="screen"><h2>Papan projectan</h2><p>Perhatikan tanda-tanda dari kliennya.</p><div class="list">${V.list.length?V.list.map((p,i)=>`<div class="item"><b>${p.n}</b><span>${SK[p.a]} · ${p.sz} · budget pasar ${fmt(p.bud)}</span><span class="${s.sk[p.a]>=p.need?'ok':'no'}">Butuh ${SK[p.a]} ${p.need}</span><span>Klien: ${p.h}</span><div><button data-pj="${i}">Ambil</button></div></div>`).join(''):'<p>Projectan bulan ini sudah habis.</p>'}</div><div class="row"><button data-act="home">Kembali</button></div></div>`}
 if(V.k==='chat'){const p=V.p;return `<div class="screen"><h2>${esc(p.who)}</h2><p class="lbl">${p.n} · budget pasar ${fmt(p.bud)} · butuh ${SK[p.a]} ${p.need}${s.sk[p.a]>=p.need?'':' (skill lu masih kurang)'}</p><div class="bubbles">${V.msgs.map(([w,t])=>`<div class="bub ${w}">${esc(t)}</div>`).join('')}</div><div class="list">${chatOpts().map((o,i)=>`<button data-chat="${i}" class="${V.step==='done'?'go':''}">${esc(o.t)}</button>`).join('')}</div></div>`}
+if(V.k==='run'){return `<div class="screen"><span class="tape">Fun run 10K</span><h2>Jaga pace sampai finis!</h2><p>Ketuk tombol untuk melangkah. Kalau terlalu cepat, napas habis dan kaki kram.</p><div class="timer"><i id="tbar"></i></div><div class="lbl"><span id="tsec">10</span> detik</div><div class="vm"><span class="lbl">Jarak ke finis</span><div class="bar"><i id="rprog" style="width:${V.prog}%"></i></div></div><div class="vm"><span class="lbl">Napas</span><div class="bar st"><i id="rnap" style="width:${V.nap}%"></i></div></div><div class="cheer" id="cheer">${esc(V.say)}</div><div class="row"><button class="go whipbtn" data-act="stride">Lari!</button></div></div>`}
 if(V.k==='vibe'){return `<div class="screen"><span class="tape">Vibe coding</span><h2>Pecut AI-nya!</h2><p>${esc(V.task)}. Ketuk tombol supaya AI ngebut. Jangan terlalu cepat, nanti AI halu.</p><div class="timer"><i id="tbar"></i></div><div class="lbl"><span id="tsec">10</span> detik</div><div class="vm"><span class="lbl">Progres AI</span><div class="bar"><i id="vprog" style="width:${V.prog}%"></i></div></div><div class="vm"><span class="lbl">Tingkat halu</span><div class="bar st"><i id="vhalu" style="width:${V.halu}%"></i></div></div><div class="aib" id="aib">${esc(V.say)}</div><div class="row"><button class="go whipbtn" data-act="whip">Pecut AI!</button></div></div>`}
 if(V.k==='debug'){const z=PUZ[V.z];return `<div class="screen"><h2>Server down!</h2><p>Log error: <b>${esc(z.log)}</b></p><div class="timer"><i id="tbar"></i></div><div class="lbl"><span id="tsec">15</span> detik. Ketuk baris yang bikin masalah.</div><div class="code">${z.lines.map((l,i)=>`<button data-line="${i}"><span>${i+1}</span>${esc(l)}</button>`).join('')}</div></div>`}
 if(V.k==='setup'){
@@ -714,7 +748,7 @@ return `<div class="screen"><h2>${p.n}</h2><p>Klien: ${p.h}</p><p>Pasang harga:<
 if(V.k==='msg'){
 return `<div class="screen msg ${V.kind||''}"><h2>${V.kind==='bad'?'Waduh':V.kind==='good'?'Mantap':'Oke'}</h2><p>${V.t}</p><div class="row"><button class="go" data-act="next">Lanjut</button></div></div>`}
 if(V.k==='month'){
-return `<div class="screen"><h2>Akhir bulan</h2>${V.lines.length?V.lines.map(([t,k])=>`<p class="${k==='good'?'ok':k==='bad'?'no':''}">${t}</p>`).join(''):'<p>Bulan yang tenang.</p>'}<p class="lbl">Gaji masuk dan biaya hidup dibayar. Tabungan sekarang ${fmt(s.money)}.</p><div class="row">${s.debug?'<button class="go" data-act="debug">Buka laptop sekarang</button>':`<button class="go" data-act="home">Lanjut ke ${E.date(s)}</button>`}</div></div>`}
+return `<div class="screen"><h2>Akhir bulan</h2>${V.lines.length?V.lines.map(([t,k])=>`<p class="${k==='good'?'ok':k==='bad'?'no':''}">${t}</p>`).join(''):'<p>Bulan yang tenang.</p>'}<p class="lbl">Gaji masuk dan biaya hidup dibayar. Tabungan sekarang ${fmt(s.money)}.</p><div class="row">${s.debug?'<button class="go" data-act="debug">Buka laptop sekarang</button>':s.run?'<button class="go" data-act="runjoin">Ikut fun run (Rp250 ribu)</button><button data-act="runskip">Skip, tidur aja</button>':`<button class="go" data-act="home">Lanjut ke ${E.date(s)}</button>`}</div></div>`}
 if(V.k==='end'){
 const r=E.summary(s),L=look(s);
 return `<div class="card"><div class="ch"><svg viewBox="-34 -40 68 80" width="84" height="100" aria-hidden="true"><path d="M-30 40q0 -26 30 -28q30 2 30 28z" fill="#fff" opacity=".9"/>${head(L,s.end==='tamat'?'happy':'sad',0,-6,1)}</svg><div><span class="nick">${r.nick}</span><div class="cn">Karier ngoding ${esc(who(s))}</div></div></div><h3>${r.title}</h3><div>${r.why}</div>
@@ -737,6 +771,10 @@ function timeoutQ(){if(V.k!=='q')return;const q=V.qs[V.i],r=E.finish(S,V.job,fal
 function timeoutC(){if(V.k!=='code')return;const r=E.finishCode(S,V.job,V.c,'',true);log(r.t,r.k);V={k:'msg',t:r.t,kind:'bad',act:'interview'};render()}
 function submitCode(){if(V.k!=='code')return;stopT();TK=null;const a=($('codeans')||{}).value||'';const r=E.finishCode(S,V.job,V.c,a,false);log(r.t,r.k);V=r.offer?{k:'offer',job:V.job,t:r.t,kind:'good'}:{k:'msg',t:r.t,kind:'bad',act:'interview'};render()}
 const AISAY=['Siap bos!','Sebentar, saya refactor seluruh project dulu ya...','Anda benar sekali! Saya perbaiki.','Kodenya sudah jalan di komputer saya.','Saya tambahkan 14 library baru biar aman.','Maaf, tadi saya halu sedikit.','Sudah 99%, tinggal 99% lagi.','Saya ganti framework-nya ke yang lebih baru ya.','Test-nya saya hapus biar hijau.','Prompt Anda sangat jelas. Saya kerjakan hal lain.'];
+function endRun(kram){if(V.k!=='run')return;stopT();TK=null;const r=E.runResult(S,true,V.prog,kram);log(r.t,r.k);V={k:'msg',t:r.t,kind:r.k,act:'run'};render()}
+function stride(){const now=performance.now(),gap=now-(V.last||0);V.last=now;const st=Math.floor(V.prog/20),hot=V.nap>60;V.prog=Math.min(100,V.prog+5);V.nap=Math.min(100,V.nap+(gap<200?10:gap<350?4:1.5)+Math.random()*1.5);if(Math.random()<.4)V.say=CHEER[Math.floor(Math.random()*CHEER.length)];
+const a=$('rprog'),b=$('rnap'),c=$('cheer');if(a)a.style.width=V.prog+'%';if(b)b.style.width=V.nap+'%';if(c)c.textContent=V.say;
+if(V.nap>=100){endRun(true);return}if(V.prog>=100){endRun(false);return}if(Math.floor(V.prog/20)!==st||(V.nap>60)!==hot)$('scene').innerHTML=scene(S)}
 function endVibe(blew){if(V.k!=='vibe')return;stopT();TK=null;const r=E.vibe(S,V.prog,V.halu,blew);log(r.t,r.k);V={k:'msg',t:r.t,kind:r.k,act:'vibe'};render()}
 function whip(){const now=performance.now(),gap=now-(V.last||0);V.last=now;V.prog=Math.min(100,V.prog+4+S.sk.ai/20);V.halu=Math.min(100,V.halu+(gap<180?9:gap<350?4:2)+Math.random()*2);V.say=AISAY[Math.floor(Math.random()*AISAY.length)];
 const a=$('vprog'),b=$('vhalu'),c=$('aib'),w=$('whip'),t=$('ctar');if(a)a.style.width=V.prog+'%';if(b)b.style.width=V.halu+'%';if(c)c.textContent=V.say;
@@ -804,7 +842,7 @@ b.innerHTML=d?'<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true
 function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(THK,t)}catch(e){}thBtn();render()}
 {const t=thPref();if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}
 function render(){$('scene').innerHTML=scene(S);$('place').textContent=S?`${who(S)} · ${PLACE[place(S)].n}${S.job?', '+S.job.co:''} · ${CITY[S.city].n}`:'Pilih karakter untuk mulai';$('journey').innerHTML=journey(S);$('stats').innerHTML=stats(S);$('screen').innerHTML=screen();$('log').innerHTML=S?S.log.slice(0,40).map(([m,t,k])=>`<li class="${k}"><b>Bln ${m+1}:</b> ${t}</li>`).join(''):'<li>Belum ada catatan.</li>';
-const key=V.k==='q'?'q'+S.m+V.job.co+V.i:V.k==='code'?'c'+S.m+V.job.co:V.k==='debug'?'d'+S.m:V.k==='vibe'?'v'+S.m+'-'+S.left:null;if(!key){stopT();TK=null}else if(key!==TK){TK=key;V.k==='vibe'?countdown(10,()=>endVibe(false)):V.k==='q'?countdown(20,timeoutQ):V.k==='code'?(countdown(45,timeoutC),setTimeout(()=>{const i=$('codeans');if(i)i.focus()},50)):countdown(15,timeoutD)}}
+const key=V.k==='q'?'q'+S.m+V.job.co+V.i:V.k==='code'?'c'+S.m+V.job.co:V.k==='debug'?'d'+S.m:V.k==='vibe'?'v'+S.m+'-'+S.left:V.k==='run'?'r'+S.m:null;if(!key){stopT();TK=null}else if(key!==TK){TK=key;V.k==='vibe'?countdown(10,()=>endVibe(false)):V.k==='run'?countdown(10,()=>endRun(false)):V.k==='q'?countdown(20,timeoutQ):V.k==='code'?(countdown(45,timeoutC),setTimeout(()=>{const i=$('codeans');if(i)i.focus()},50)):countdown(15,timeoutD)}}
 function log(t,k){S.log.unshift([S.m,t,k||''])}
 function result(r,act){if(r.no){V={k:'msg',t:r.t,kind:'bad',act:null};return}log(r.t,r.k);V={k:'msg',t:r.t,kind:r.k,act}}
 function next(){if(S.left>0){V={k:'home'};return}const m=S.m,L=E.endMonth(S);L.forEach(([t,k])=>S.log.unshift([m,t,k]));if(S.end)saveRun(S);V=S.end?{k:'end'}:{k:'month',lines:L};
@@ -843,6 +881,9 @@ case'decline':V={k:'msg',t:`Tawaran ${V.job.co} ditolak.`,kind:'',act:null};brea
 case'next':next();break;
 case'vibe':V={k:'vibe',prog:0,halu:0,last:0,say:'Siap bos! Kasih saya prompt-nya.',task:['Bikin landing page kafe','Bikin bot WhatsApp toko','Bikin dashboard laporan penjualan','Bikin web undangan nikah'][Math.floor(Math.random()*4)]};break;
 case'whip':whip();return;
+case'stride':stride();return;
+case'runjoin':V={k:'run',prog:0,nap:0,last:0,say:'Bendera start dikibarkan. Gas!'};break;
+case'runskip':{const r=E.runResult(S,false);log(r.t,r.k);V={k:'msg',t:r.t,kind:r.k,act:'rest'}}break;
 case'codesub':submitCode();return;
 case'tut':V={k:'tut',i:0};break;
 case'tnext':V.i=Math.min(TUT.length-1,V.i+1);break;
