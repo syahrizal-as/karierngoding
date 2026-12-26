@@ -15,7 +15,7 @@ Game simulasi karier software engineer dalam bahasa Indonesia. Mulai dari nol, b
 - Event fun run 10K: lari bareng ramai pelari, jaga pace biar nggak kram sebelum finis
 - Peta perjalanan karier, kartu hasil, skor, dan papan skor lokal
 - Mode terang dan gelap (ikut pengaturan perangkat, bisa diganti lewat tombol)
-- Adegan 3D low-poly (Three.js) saat dapat kerja, naik jabatan, dan tamat
+- Adegan 3D low-poly (Three.js) saat dapat kerja, naik jabatan, finis fun run, dan tamat
 
 ## Cara main
 
