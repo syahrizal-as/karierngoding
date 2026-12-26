@@ -106,6 +106,12 @@ footer{background:var(--card);color:var(--mute);font-size:14px;padding-block:18p
 footer a{color:var(--acc2)}
 @media(prefers-reduced-motion:no-preference){.screen{animation:in .2s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 
+/* tema */
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+header.band{position:relative}
+.theme{position:absolute;top:14px;right:max(16px,calc((100% - 1100px)/2));display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:6px 12px;min-height:40px;background:var(--panel);color:var(--ink)}
+.theme svg{flex:none}
+@media(max-width:560px){.theme .tl{display:none}.theme{padding:6px 10px}header .stk{margin-right:56px}}
 /* ---- gaya game: stiker, garis tebal, bayangan keras ---- */
 :root{--paper:light-dark(#fff8e6,#15181e);--panel:light-dark(#ffffff,#1f232b);--edge:light-dark(#1b1d22,#8f98a8);--shade:light-dark(#1b1d22,#05070a);--dot:light-dark(#e9dcc0,#262b34);--mus:#f2c14e;--tom:#e4572e;--blu:#2b6cb0;--grn:#2f9e6e;--disp:'Lilita One',Rubik,Impact,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
 body{background-color:var(--paper);background-image:radial-gradient(var(--dot) 1.3px,transparent 1.6px);background-size:22px 22px;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif}
@@ -157,6 +163,7 @@ footer{background:transparent;border-top:2.5px solid var(--edge)}
 </head>
 <body>
 <header class="band">
+<button type="button" id="theme" class="theme" aria-pressed="false"></button>
 <span class="stk">Simulasi karier developer</span>
 <h1>Karier ngoding</h1>
 <p>Lu baru mulai jadi software engineer. Lima tahun, satu laptop, dan banyak keputusan: belajar, lamar kerja, ambil projectan, atau tidur dulu.</p>
@@ -560,7 +567,7 @@ if(V.k==='end')return s.end==='tamat'?'happy':'sad';
 if(V.k==='debug')return'stress';if(V.k==='vibe')return'vibe';if(s.en<15)return'sleep';if(s.st>70)return'stress';return'normal'}
 
 function scene(s){
-const pl=place(s),PL=PLACE[pl],L=look(s),md=mood(s),night=s?s.m%4===3:false;
+const pl=place(s),PL=PLACE[pl],L=look(s),md=mood(s),night=s?(s.m%4===3||dark()):dark();
 const sky=night?'#23365e':'#8fd3f4',dk=night?'#0f1c33':'#5d7896';
 const lit=(xs,y)=>night?xs.map(x=>`<rect x="${x}" y="${y}" width="4" height="5" fill="#ffd166"/>`).join(''):'';
 const win={
@@ -607,7 +614,7 @@ const leaf=Array.from({length:leaves},(_,i)=>`<ellipse cx="${30+(i%2?10:-6)}" cy
 return `<svg viewBox="0 0 400 250" role="img" aria-label="${esc(who(s))} di ${PL.n}">
 <rect width="400" height="250" fill="${PL.wall}"/>
 <rect x="18" y="22" width="136" height="102" rx="6" fill="#fffdf7"/><rect x="26" y="30" width="120" height="86" fill="${sky}"/>${night?'<circle cx="130" cy="44" r="7" fill="#fdf3c8"/>':'<circle cx="130" cy="46" r="9" fill="#ffd166"/>'}${win}<rect x="85" y="30" width="3" height="86" fill="#fffdf7"/>
-<path d="M154 34 L218 62 L218 150 L154 122 Z" fill="#fff" opacity=".10"/>
+${night?'':'<path d="M154 34 L218 62 L218 150 L154 122 Z" fill="#fff" opacity=".10"/>'}
 ${decor}
 <rect x="300" y="128" width="92" height="6" fill="#8f5a36"/><rect x="306" y="102" width="9" height="26" fill="#2b6cb0"/><rect x="317" y="106" width="8" height="22" fill="#e4572e"/><rect x="327" y="100" width="10" height="28" fill="#2f9e6e"/><rect x="339" y="108" width="7" height="20" fill="#1b1d22"/><path d="M360 128l6-22 7 22z" fill="#2f9e6e"/><rect x="356" y="118" width="20" height="10" fill="#c76b3c"/>
 <g transform="rotate(-4 340 50)"><rect x="296" y="22" width="88" height="58" fill="#ffe066"/><rect x="326" y="18" width="26" height="9" fill="#f4a3a3" opacity=".8"/><text x="340" y="50" text-anchor="middle" class="note">${lv}</text><text x="340" y="68" text-anchor="middle" class="note2">${sub}</text></g>
@@ -619,6 +626,7 @@ ${body}${armL}${head(L,md,cx,headY)}${armR}
 ${bot}${whip}
 <path d="M18 170h26l-4 24H22z" fill="#c76b3c"/>${leaf}
 ${mug}${prop}
+${dark()?'<rect width="400" height="250" fill="#0b1430" opacity=".28" pointer-events="none"/><ellipse cx="126" cy="170" rx="70" ry="46" fill="#cfe6ff" opacity=".10"/>':''}
 </svg>`}
 
 function journey(s){
@@ -788,6 +796,13 @@ const TUT=[
 ['Skor dan papan skor','<p>Di akhir game lu dapat kartu hasil, julukan, dan skor. Skornya dihitung dari gaji, tabungan, jenjang, dan projectan, dikurangi kalau pernah burnout.</p><p>Skor tersimpan di papan skor perangkat ini. Kartu hasilnya bisa disalin buat dibagikan.</p>']];
 function seenTut(){try{return localStorage.getItem('karier-ngoding-tut')==='1'}catch(e){return false}}
 function markTut(){try{localStorage.setItem('karier-ngoding-tut','1')}catch(e){}}
+const THK='karier-ngoding-theme';
+function thPref(){try{return localStorage.getItem(THK)}catch(e){return null}}
+function dark(){const t=document.documentElement.dataset.theme;return t?t==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)}
+function thBtn(){const b=$('theme');if(!b)return;const d=dark();b.setAttribute('aria-pressed',String(d));b.setAttribute('aria-label',d?'Ganti ke mode terang':'Ganti ke mode gelap');
+b.innerHTML=d?'<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="4.5" fill="#f2c14e" stroke="currentColor" stroke-width="1.6"/><path d="M10 1.5v2.5M10 16v2.5M1.5 10H4M16 10h2.5M4 4l1.8 1.8M14.2 14.2L16 16M4 16l1.8-1.8M14.2 5.8L16 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span class="tl">Mode terang</span>':'<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 12.8A6.5 6.5 0 0 1 7.2 4.5a6.5 6.5 0 1 0 8.3 8.3z" fill="#2b3a67" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="tl">Mode gelap</span>'}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem(THK,t)}catch(e){}thBtn();render()}
+{const t=thPref();if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}
 function render(){$('scene').innerHTML=scene(S);$('place').textContent=S?`${who(S)} · ${PLACE[place(S)].n}${S.job?', '+S.job.co:''} · ${CITY[S.city].n}`:'Pilih karakter untuk mulai';$('journey').innerHTML=journey(S);$('stats').innerHTML=stats(S);$('screen').innerHTML=screen();$('log').innerHTML=S?S.log.slice(0,40).map(([m,t,k])=>`<li class="${k}"><b>Bln ${m+1}:</b> ${t}</li>`).join(''):'<li>Belum ada catatan.</li>';
 const key=V.k==='q'?'q'+S.m+V.job.co+V.i:V.k==='code'?'c'+S.m+V.job.co:V.k==='debug'?'d'+S.m:V.k==='vibe'?'v'+S.m+'-'+S.left:null;if(!key){stopT();TK=null}else if(key!==TK){TK=key;V.k==='vibe'?countdown(10,()=>endVibe(false)):V.k==='q'?countdown(20,timeoutQ):V.k==='code'?(countdown(45,timeoutC),setTimeout(()=>{const i=$('codeans');if(i)i.focus()},50)):countdown(15,timeoutD)}}
 function log(t,k){S.log.unshift([S.m,t,k||''])}
@@ -841,6 +856,7 @@ case'again':S=null;P={path:null,city:null,look:P.look,name:P.name};V={k:'start'}
 render();
 $('screen').scrollIntoView({block:'nearest'})});
 
+$('theme').addEventListener('click',()=>setTheme(dark()?'light':'dark'));if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(!document.documentElement.dataset.theme){thBtn();render()}});thBtn();
 $('cclose').addEventListener('click',closeCine);$('cine').addEventListener('click',e=>{if(e.target.id==='cine')closeCine()});addEventListener('keydown',e=>{if(e.key==='Escape')closeCine()});
 function start(d){if(d&&d.V){S=d.S||null;V=d.V;P=Object.assign(P,d.P||{})}else if(!seenTut())V={k:'tut',i:0};render()}
 window.claude?.hot?.snapshot(()=>({S,V,P}));

@@ -13,6 +13,7 @@ Game simulasi karier software engineer dalam bahasa Indonesia. Mulai dari nol, b
 - Mini-game debug saat server down
 - Vibe coding: pecut asisten AI biar ngebut, tapi jangan kebanyakan atau AI-nya halu
 - Peta perjalanan karier, kartu hasil, skor, dan papan skor lokal
+- Mode terang dan gelap (ikut pengaturan perangkat, bisa diganti lewat tombol)
 - Adegan 3D low-poly (Three.js) saat dapat kerja, naik jabatan, dan tamat
 
 ## Cara main
